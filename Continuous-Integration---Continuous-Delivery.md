@@ -41,3 +41,15 @@ Each workflow is defined in a a yaml file. For example [run-api-tests-action.yml
           cf_space: mark.meyer
 
 As you can see above this is currently deploying to a sandbox account. These accounts are limited, but useful for demonstrating and testing the features of cloud.gov. 
+
+### Cloud.gov configuration
+A few additional settings needed to configure the cloud.gov instance are defined in a [manifest file](https://github.com/18F/aocourts-api/blob/main/manifest.yml). This file defines related services such as the Postgres Service and the size of the instance.
+Cloud.gov is based on Cloud Foundry. Additional documentation is available at [Cloud Foundry](https://docs.cloudfoundry.org) 
+
+### Starting everything
+The cloud.gov instance will expect a [procfile](https://github.com/18F/aocourts-api/blob/main/Procfile) to instruct it what to do once the instance has been created and dependencies installed. Our profile points to a bash script, [run.sh](https://github.com/18F/aocourts-api/blob/main/bin/run.sh) that:
+
+- Runs database migrations (using alembic)
+- Starts a [gunicorn](https://gunicorn.org) / [uvicorn](https://www.uvicorn.org) runner that serves requests.
+
+Anything else that needs to run *on the server*, should be specified in this script.
