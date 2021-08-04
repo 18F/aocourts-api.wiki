@@ -32,7 +32,7 @@ Each workflow is defined in a a yaml file. For example [run-api-tests-action.yml
 
 ## Getting from Github to Cloud.gov
 
-[api-test-deploy.yml](https://github.com/18F/aocourts-api/blob/main/.github/workflows/api-test-deploy.yml) defines a workflow that checks out the repo, runs tests, and deploys to cloud.gov. Deploying to cloud.gov is made relatively simple with the use of the [cg-cli-tools](https://github.com/cloud-gov/cg-cli-tools) github action. Note the use of `${{ secrets.CG_USERNAME }}`. Github needs to have credentials to push code to cloud.gov, but we **never** want to commit secrets into the repository. One solution is to use [Encrypted Secrets](https://docs.github.com/en/actions/reference/encrypted-secrets) provided by github. This is one of the few pieces of configuration that is not defined in the repo itself.  
+[api-test-deploy.yml](https://github.com/18F/aocourts-api/blob/main/.github/workflows/api-test-deploy.yml) defines a workflow that checks out the repo, runs tests, and deploys to cloud.gov. Deploying to cloud.gov is relatively simple with the use of the [cg-cli-tools](https://github.com/cloud-gov/cg-cli-tools) github action. Note the use of `${{ secrets.CG_USERNAME }}`. Github needs to have credentials to push code to cloud.gov, but we **never** commit secrets into the repository. One solution is to use [Encrypted Secrets](https://docs.github.com/en/actions/reference/encrypted-secrets) provided by github. Secrets are one of the few pieces of configuration that are not defined in the repo itself.  
 
       - uses: actions/checkout@v2
       - name: Deploy to cloud.gov
@@ -47,8 +47,8 @@ Each workflow is defined in a a yaml file. For example [run-api-tests-action.yml
 As you can see above this is currently deploying to a sandbox account. These accounts are limited, but useful for demonstrating and testing the features of cloud.gov. 
 
 ### Cloud.gov configuration
-A few additional settings needed to configure the cloud.gov instance are defined in a [manifest file](https://github.com/18F/aocourts-api/blob/main/manifest.yml). This file defines related services such as the Postgres Service and the size of the instance.
-Cloud.gov is based on Cloud Foundry. Additional documentation is available at [Cloud Foundry](https://docs.cloudfoundry.org) 
+[manifest file](https://github.com/18F/aocourts-api/blob/main/manifest.yml) defines a few additional settings needed to configure the cloud.gov instance. This file defines related services such as the PostgreSQL Service and some options like the size of the instance.
+Cloud.gov is based on Cloud Foundry; additional documentation is available at [Cloud Foundry](https://docs.cloudfoundry.org) 
 
 ### Starting everything
 The cloud.gov instance will expect a [procfile](https://github.com/18F/aocourts-api/blob/main/Procfile) to instruct it what to do once the instance has been created and dependencies installed. Our profile points to a bash script, [run.sh](https://github.com/18F/aocourts-api/blob/main/bin/run.sh) that:
