@@ -6,10 +6,10 @@
 
 Currently CI/CD actions happen in two place: 
 
-- Pull Requests by developers
-- Merges into the Main branch
+- Pull Requests by developers (tests)
+- Merges into the Main branch (tests & deploy)
 
-These actions are connected to github workflows defined in the [.github/workflows](https://github.com/18F/aocourts-api/tree/main/.github/workflows). Workflows can run on GitHub-hosted virtual machines, or on self-hosted machines. Currently we are running on Github-hosted virtual machines. Additionally, the test workflow depends on a github-hosted PostgreSQL services that is started at the beginning of the tests and used for integration tests.
+These actions are connected to github workflows defined in the [.github/workflows](https://github.com/18F/aocourts-api/tree/main/.github/workflows). Workflows can run on GitHub-hosted virtual machines, or on self-hosted machines. Currently, we are running on Github-hosted virtual machines. Additionally, the test workflow depends on a github-hosted PostgreSQL services that is started at the beginning of the tests and used for integration tests.
 
 Each workflow is defined in a a yaml file. For example [run-api-tests-action.yml](https://github.com/18F/aocourts-api/blob/main/.github/workflows/run-api-tests-action.yml) demonstrates starting an environment with Python 3.8, installing the dependencies defined in [requirements.txt](https://github.com/18F/aocourts-api/blob/main/requirements.txt) and executing the tests located in the [app/tests](https://github.com/18F/aocourts-api/tree/main/app/tests) directory. Additionally, we pass in the connection string to the github-hosted Postgres server.
 
@@ -53,3 +53,14 @@ The cloud.gov instance will expect a [procfile](https://github.com/18F/aocourts-
 - Starts a [gunicorn](https://gunicorn.org) / [uvicorn](https://www.uvicorn.org) runner that serves requests.
 
 Anything else that needs to run *on the server*, should be specified in this script.
+
+### PostgreSQL
+Cloud.gov offers [relational database services](https://cloud.gov/docs/services/relational-database/). The API defined in this repository uses the service and expects it to be available and linked before deploying. This is not defined in this repo, but instead created using the cloud foundry CLI tool and issuing a command like:
+
+    cf create-service aws-rds ${SERVICE_PLAN_NAME} ${SERVICE_NAME}
+
+In order for the API instance to communicate with the database, it needs to be linked to the service using the [instructions here](https://docs.cloudfoundry.org/devguide/services/managing-services.html#bind). This typically is as simple as:
+
+    cf bind-service my-app mydb
+
+Once the database service is bound to the application it will provide a connection URL to the service by injecting a `DATABASE_URL` environment variable. This allows authentication to the database without the need to store credentials elsewhere. 
