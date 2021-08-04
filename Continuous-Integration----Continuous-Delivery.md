@@ -8,12 +8,12 @@
 
 ## Automatic Actions
 
-As currently set up, continuous integration and delivery happens during two events: 
+As currently set up, automated actions that support CI/CD happen during two events: 
 
 - Pull Requests by developers (tests, security scans)
 - Merges into the Main branch (tests, security scans, deploy)
 
-These actions are connected to github workflows defined in the [.github/workflows](https://github.com/18F/aocourts-api/tree/main/.github/workflows), although many other services such as [circleCI](https://circleci.com) exists and would work as well. Workflows can run on GitHub-hosted virtual machines, or on self-hosted machines. Currently, we are running on Github-hosted virtual machines. Additionally, the test workflow depends on a github-hosted PostgreSQL services that is started at the beginning of the tests and used for integration tests.
+These events are connected to github workflows defined in the [.github/workflows](https://github.com/18F/aocourts-api/tree/main/.github/workflows). We are using Github actions because they are free and available, but many other services such as [circleCI](https://circleci.com) exist and would work as well. Workflows can run on GitHub-hosted virtual machines, or on self-hosted machines. Currently, we are running on Github-hosted virtual machines. The test workflow also depends on a github-hosted PostgreSQL service that is started at the beginning of the tests and used for integration tests.
 
 Each workflow is defined in a a yaml file. For example [run-api-tests-action.yml](https://github.com/18F/aocourts-api/blob/main/.github/workflows/run-api-tests-action.yml) demonstrates starting an environment with Python 3.8, installing the dependencies defined in [requirements.txt](https://github.com/18F/aocourts-api/blob/main/requirements.txt) and executing the tests located in the [app/tests](https://github.com/18F/aocourts-api/tree/main/app/tests) directory. Additionally, we pass in the connection string to the github-hosted Postgres server.
 
