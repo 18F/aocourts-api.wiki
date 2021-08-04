@@ -1,3 +1,43 @@
 # CI / CD Pipeline
 
 [[media/CI_CD.png]]
+
+## Automatic Actions
+
+Currently CI/CD actions happen in two place: 
+
+- Pull Requests by developers
+- Merges into the Main branch
+
+These actions are connected to github workflows defined in the [.github/workflows](https://github.com/18F/aocourts-api/tree/main/.github/workflows). Workflows can run on GitHub-hosted virtual machines, or on self-hosted machines. Currently we are running on Github-hosted virtual machines. Additionally, the test workflow depends on a github-hosted PostgreSQL services that is started at the beginning of the tests and used for integration tests.
+
+Each workflow is defined in a a yaml file. For example [run-api-tests-action.yml](https://github.com/18F/aocourts-api/blob/main/.github/workflows/run-api-tests-action.yml) demonstrates starting an environment with Python 3.8, installing the dependencies defined in [requirements.txt](https://github.com/18F/aocourts-api/blob/main/requirements.txt) and executing the tests located in the [app/tests](https://github.com/18F/aocourts-api/tree/main/app/tests) directory. Additionally, we pass in the connection string to the github-hosted Postgres server.
+
+        with:
+          python-version: 3.8
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run Test Suite
+        run: pytest app/tests
+        env:
+          DATABASE_URL_TEST: "postgresql://postgres:postgres@localhost:5432/postgres"
+
+[Branch protection rules](https://docs.github.com/en/github/administering-a-repository/defining-the-mergeability-of-pull-requests/managing-a-branch-protection-rule) are defined in this repo that will not allow merges into the main branch unless the test suite passes. Additional tests and workflow can be defined for things like security scans, linting rules, and test coverage rules. 
+
+## Getting from Github to Cloud.gov
+
+[api-test-deploy.yml](https://github.com/18F/aocourts-api/blob/main/.github/workflows/api-test-deploy.yml) defines a workflow that checks out the repo, runs tests, and deploys to cloud.gov. Deploying to cloud.gov is made relatively simple with the use of the [cg-cli-tools](https://github.com/cloud-gov/cg-cli-tools) github action. Note the use of `${{ secrets.CG_USERNAME }}`. Github needs to have credentials to push code to cloud.gov, but we **never** want to commit secrets into the repository. One solution is to use [Encrypted Secrets](https://docs.github.com/en/actions/reference/encrypted-secrets) provided by github. This is one of the few pieces of configuration that is not defined in the repo itself.  
+
+      - uses: actions/checkout@v2
+      - name: Deploy to cloud.gov
+        uses: cloud-gov/cg-cli-tools@main
+        with:
+          cf_api: https://api.fr.cloud.gov
+          cf_username: ${{ secrets.CG_USERNAME }}
+          cf_password: ${{ secrets.CG_PASSWORD }}
+          cf_org: sandbox-gsa
+          cf_space: mark.meyer
+
+As you can see above this is currently deploying to a sandbox account. These accounts are limited, but useful for demonstrating and testing the features of cloud.gov. 
