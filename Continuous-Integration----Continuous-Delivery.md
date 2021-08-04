@@ -2,14 +2,18 @@
 
 [[media/CI_CD.png]]
 
+**Continuous integration** is the process of continually merging code from multiple contributors into a software project. One of the primary goals of continuously incorporating work into the project is reducing the risks of integration conflicts among developers working in parallel as well as the risks associated with introducing large change sets into a stable project. Successful continuous integration depends on strong tests to prevent changes from breaking existing functionality. 
+
+**Continuous delivery** is the practice of frequently deploying code to a production or production-like environment. Deployments should be automated as much as possible to reduce toil and the risk of errors. By defining as much of the deployment process as possible in code we can make deployments repeatable and have a record of all changes to the deployment process. This also means that the team writing the code will be responsible for writing *deployable* code. Contributors to the project should understand that having code deploy successfully is part of their responsibility and part of the definition of done for any pull request.
+
 ## Automatic Actions
 
-Currently CI/CD actions happen in two place: 
+As currently set up, continuous integration and delivery happens during two events: 
 
 - Pull Requests by developers (tests, security scans)
 - Merges into the Main branch (tests, security scans, deploy)
 
-These actions are connected to github workflows defined in the [.github/workflows](https://github.com/18F/aocourts-api/tree/main/.github/workflows). Workflows can run on GitHub-hosted virtual machines, or on self-hosted machines. Currently, we are running on Github-hosted virtual machines. Additionally, the test workflow depends on a github-hosted PostgreSQL services that is started at the beginning of the tests and used for integration tests.
+These actions are connected to github workflows defined in the [.github/workflows](https://github.com/18F/aocourts-api/tree/main/.github/workflows), although many other services such as [circleCI](https://circleci.com) exists and would work as well. Workflows can run on GitHub-hosted virtual machines, or on self-hosted machines. Currently, we are running on Github-hosted virtual machines. Additionally, the test workflow depends on a github-hosted PostgreSQL services that is started at the beginning of the tests and used for integration tests.
 
 Each workflow is defined in a a yaml file. For example [run-api-tests-action.yml](https://github.com/18F/aocourts-api/blob/main/.github/workflows/run-api-tests-action.yml) demonstrates starting an environment with Python 3.8, installing the dependencies defined in [requirements.txt](https://github.com/18F/aocourts-api/blob/main/requirements.txt) and executing the tests located in the [app/tests](https://github.com/18F/aocourts-api/tree/main/app/tests) directory. Additionally, we pass in the connection string to the github-hosted Postgres server.
 
