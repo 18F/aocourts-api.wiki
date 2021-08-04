@@ -6,8 +6,8 @@
 
 Currently CI/CD actions happen in two place: 
 
-- Pull Requests by developers (tests)
-- Merges into the Main branch (tests & deploy)
+- Pull Requests by developers (tests, security scans)
+- Merges into the Main branch (tests, security scans, deploy)
 
 These actions are connected to github workflows defined in the [.github/workflows](https://github.com/18F/aocourts-api/tree/main/.github/workflows). Workflows can run on GitHub-hosted virtual machines, or on self-hosted machines. Currently, we are running on Github-hosted virtual machines. Additionally, the test workflow depends on a github-hosted PostgreSQL services that is started at the beginning of the tests and used for integration tests.
 
